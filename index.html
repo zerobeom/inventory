@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZEROBEOM INVENTORY</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#FFFFFF;
+    --paper:#F7F7F5;
+    --paper-hi:#F0F0EE;
+    --text:#16181D;
+    --mute:#8A8F98;
+    --rule:#E7E7E4;
+    --gain:#1AA35C;
+    --gold:#B4881F;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:'PretendardVariable','Pretendard',-apple-system,sans-serif;
+    min-height:100vh;
+  }
+  body{
+    display:flex;
+    justify-content:center;
+    padding:64px 20px;
+  }
+  .board{
+    width:100%;
+    max-width:880px;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:1px solid var(--rule);
+    padding-bottom:24px;
+    margin-bottom:8px;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .titleblock h1{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:700;
+    font-size:clamp(28px,5vw,42px);
+    letter-spacing:0.5px;
+    color:var(--text);
+  }
+  .titleblock h1 span{color:var(--gold);}
+  .titleblock p{
+    margin-top:6px;
+    color:var(--mute);
+    font-size:14px;
+    letter-spacing:0.3px;
+  }
+  .clockbox{
+    font-family:'IBM Plex Mono',monospace;
+    text-align:right;
+    color:var(--mute);
+    font-size:13px;
+    line-height:1.6;
+  }
+  .clockbox .time{
+    font-size:20px;
+    color:var(--text);
+    font-weight:600;
+  }
+  .live-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:var(--gain);
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:1px;
+  }
+  .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--gain);
+    box-shadow:0 0 8px var(--gain);
+    animation:pulse 1.6s infinite ease-in-out;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:0.25;}
+  }
+
+  /* ---------- ledger ---------- */
+  .ledger{
+    margin-top:32px;
+    border-top:1px solid var(--rule);
+  }
+  .ledger-head{
+    display:grid;
+    grid-template-columns:44px 1fr 90px 32px;
+    gap:16px;
+    padding:10px 4px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:1.5px;
+    color:var(--mute);
+    border-bottom:1px solid var(--rule);
+  }
+  .row{
+    display:grid;
+    grid-template-columns:44px 1fr 90px 32px;
+    gap:16px;
+    align-items:center;
+    padding:20px 4px;
+    border-bottom:1px solid var(--rule);
+    text-decoration:none;
+    color:var(--text);
+    cursor:pointer;
+    transition:background 0.2s ease, padding-left 0.2s ease;
+    position:relative;
+  }
+  .row:hover{
+    background:var(--paper);
+    padding-left:14px;
+  }
+  .no{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--mute);
+    font-size:13px;
+  }
+  .info .name{
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:4px;
+  }
+  .info .desc{
+    font-size:13px;
+    color:var(--mute);
+  }
+  .status{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--gain);
+    font-weight:600;
+  }
+  .arrow{
+    font-size:18px;
+    color:var(--mute);
+    transition:transform 0.2s ease, color 0.2s ease;
+  }
+  .row:hover .arrow{
+    color:var(--gold);
+    transform:translateX(4px);
+  }
+
+  .sparkline{
+    position:absolute;
+    right:100px;
+    bottom:6px;
+    opacity:0;
+    transition:opacity 0.2s ease;
+  }
+  .row:hover .sparkline{opacity:0.5;}
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top:28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    color:var(--mute);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.5px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  @media (max-width:640px){
+    .ledger-head, .row{
+      grid-template-columns:28px 1fr 26px;
+    }
+    .status{display:none;}
+    .sparkline{display:none;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .dot{animation:none;}
+    .row{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <header>
+    <div class="titleblock">
+      <h1>ZEROBEOM <span>INVENTORY</span></h1>
+      <p>개인 재테크 도구 관리대장</p>
+    </div>
+    <div class="clockbox">
+      <span class="live-tag"><span class="dot"></span>LIVE</span><br>
+      <span class="time" id="clock">--:--:--</span><br>
+      <span id="datestr">KST</span>
+    </div>
+  </header>
+
+  <div class="ledger">
+    <div class="ledger-head">
+      <span>NO</span>
+      <span>NAME / 설명</span>
+      <span>STATUS</span>
+      <span></span>
+    </div>
+
+    <a class="row" href="https://zerobeom.github.io/active-etf-tracker/" target="_blank" rel="noopener">
+      <span class="no">01</span>
+      <span class="info">
+        <div class="name">Active ETF Tracker</div>
+        <div class="desc">액티브 ETF 종목과 수익률을 추적합니다</div>
+      </span>
+      <span class="status"><span class="dot" style="width:6px;height:6px;"></span>LIVE</span>
+      <span class="arrow">→</span>
+      <svg class="sparkline" width="70" height="24" viewBox="0 0 70 24">
+        <polyline points="0,18 10,15 20,17 30,10 40,12 50,5 60,7 70,2" fill="none" stroke="#3ECF8E" stroke-width="2"/>
+      </svg>
+    </a>
+
+    <a class="row" href="https://zerobeom.github.io/market-sentiment-tracker/" target="_blank" rel="noopener">
+      <span class="no">02</span>
+      <span class="info">
+        <div class="name">Market Sentiment Tracker</div>
+        <div class="desc">시장 심리 지표를 한눈에 확인합니다</div>
+      </span>
+      <span class="status"><span class="dot" style="width:6px;height:6px;"></span>LIVE</span>
+      <span class="arrow">→</span>
+      <svg class="sparkline" width="70" height="24" viewBox="0 0 70 24">
+        <polyline points="0,10 10,14 20,8 30,16 40,9 50,15 60,7 70,12" fill="none" stroke="#D4A94F" stroke-width="2"/>
+      </svg>
+    </a>
+
+    <a class="row" href="https://zerobeom.github.io/etf-factsheet/" target="_blank" rel="noopener">
+      <span class="no">03</span>
+      <span class="info">
+        <div class="name">ETF Factsheet</div>
+        <div class="desc">ETF 상품별 팩트시트를 정리합니다</div>
+      </span>
+      <span class="status"><span class="dot" style="width:6px;height:6px;"></span>LIVE</span>
+      <span class="arrow">→</span>
+      <svg class="sparkline" width="70" height="24" viewBox="0 0 70 24">
+        <polyline points="0,20 10,16 20,17 30,11 40,13 50,6 60,9 70,4" fill="none" stroke="#3ECF8E" stroke-width="2"/>
+      </svg>
+    </a>
+  </div>
+
+  <footer>
+    <span>3 HOLDINGS TRACKED</span>
+    <span>ZEROBEOM.GITHUB.IO</span>
+  </footer>
+
+</div>
+
+<script>
+  function updateClock(){
+    const now = new Date();
+    const kst = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    const h = String(kst.getHours()).padStart(2,'0');
+    const m = String(kst.getMinutes()).padStart(2,'0');
+    const s = String(kst.getSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+
+    const days = ['일','월','화','수','목','금','토'];
+    const dateStr = `${kst.getFullYear()}.${String(kst.getMonth()+1).padStart(2,'0')}.${String(kst.getDate()).padStart(2,'0')} (${days[kst.getDay()]}) KST`;
+    document.getElementById('datestr').textContent = dateStr;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
